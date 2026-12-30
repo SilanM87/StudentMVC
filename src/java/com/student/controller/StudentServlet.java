@@ -25,19 +25,44 @@ public class StudentServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        String action = request.getParameter("action");
+
+        if ("new".equals(action)) {
+            RequestDispatcher dispatcher = request.getRequestDispatcher("add-student.jsp");
+            dispatcher.forward(request, response);
+            return;
+        }
+
         try {
-            // 1. Get student list from DAO (Model/Database)
             List<Student> listStudents = studentDAO.getAllStudents();
-
-            // 2. Store the list inside the request object
             request.setAttribute("studentList", listStudents);
-
-            // 3. Forward the request to the View (list-students.jsp)
             RequestDispatcher dispatcher = request.getRequestDispatcher("list-students.jsp");
             dispatcher.forward(request, response);
-
         } catch (SQLException e) {
-            throw new ServletException("Database error while fetching students", e);
+            throw new ServletException(e);
         }
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        String matricNo = request.getParameter("matricNo");
+        String name = request.getParameter("name");
+        String email = request.getParameter("email");
+        String program = request.getParameter("program");
+
+        Student newStudent = new Student();
+        newStudent.setMatricNo(matricNo);
+        newStudent.setName(name);
+        newStudent.setEmail(email);
+        newStudent.setProgram(program);
+
+        try {
+            studentDAO.addStudent(newStudent);
+        } catch (SQLException e) {
+            throw new ServletException(e);
+        }
+
+        response.sendRedirect("students");
     }
 }
